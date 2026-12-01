@@ -1,0 +1,136 @@
+.pc-app .el-button {
+  min-height: 40px;
+  font-weight: 600;
+}
+.pc-app .el-button--small {
+  min-height: 30px;
+  height: auto;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+.pc-app .el-button + .el-button {
+  margin-left: 0;
+}
+.pc-app .category-filter .el-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.pc-app .category-filter .el-radio-button {
+  border-radius: 9px;
+  overflow: hidden;
+}
+.pc-app .category-filter .el-radio-button__inner {
+  border: 0 !important;
+  border-radius: 9px !important;
+  padding: 11px 24px;
+  box-shadow: none !important;
+  color: var(--color-muted);
+  background: transparent;
+}
+.pc-app .category-filter .el-radio-button.is-active .el-radio-button__inner {
+  color: white;
+  background: var(--color-primary);
+}
+.pc-app .el-textarea__inner {
+  border-radius: 12px;
+  padding: 13px 16px;
+  line-height: 1.6;
+  min-height: 50px !important;
+}
+.pc-app .el-dialog {
+  border-radius: 20px;
+  padding: 26px;
+  max-width: calc(100vw - 32px);
+}
+.pc-app .el-dialog__title {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.pc-app .el-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.pc-app .el-dialog .el-input__wrapper {
+  min-height: 44px;
+}
+.pc-app .el-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 24px;
+}
+.pc-app .el-step__title {
+  font-size: 14px;
+}
+.pc-app .el-skeleton {
+  width: 100%;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+@media (max-width: 767px) {
+  .pc-app .site-header__inner {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .pc-app .site-nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .pc-app .site-actions {
+    margin-left: auto;
+  }
+  .pc-app .intro-band {
+    margin: 16px;
+    padding: 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .pc-app .intro-band h1 {
+    font-size: 26px;
+  }
+  .pc-app .products-section {
+    padding: 24px 16px;
+  }
+  .pc-app .product-card {
+    flex-basis: 100%;
+  }
+  .pc-app .service-strip {
+    margin-inline: 16px;
+    padding: 20px 12px;
+  }
+  .pc-app .service-strip strong {
+    font-size: 14px;
+  }
+  .pc-app .service-strip span {
+    font-size: 11px;
+  }
+  .pc-app .advisor-header {
+    padding: 12px;
+  }
+  .pc-app .advisor-workspace {
+    flex-direction: column;
+  }
+  .pc-app .thread-panel {
+    width: 100%;
+    max-height: 180px;
+  }
+  .pc-app .application-shell {
+    padding: 20px 16px;
+  }
+  .pc-app .application-flow {
+    padding: 20px 16px;
+  }
+}

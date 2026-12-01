@@ -1,0 +1,15 @@
+import { createApp } from "vue";
+import App from "./App.vue";
+import { router } from "./routes";
+import { registerDirectives } from "./directives";
+import { pinia } from "./stores";
+import { usePreferencesStore } from "./stores/preferences";
+import { i18n } from "./configs/i18n";
+import "./styles/base.css";
+const app = createApp(App);
+registerDirectives(app);
+app.use(pinia);
+app.use(i18n);
+usePreferencesStore(pinia);
+app.use(router);
+app.mount("#root");
