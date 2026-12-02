@@ -24,6 +24,8 @@ export interface UserSummary {
 }
 
 export interface AuthSession {
+  accessToken: string;
+  expiresAt: number;
   user: UserSummary;
 }
 

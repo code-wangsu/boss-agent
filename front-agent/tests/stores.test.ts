@@ -11,7 +11,11 @@ describe("persistent shared application stores", () => {
   });
   it("shares login session and clears persisted login on logout", () => {
     const store = useSessionStore();
-    store.login();
+    store.login({
+      accessToken: "test-token",
+      expiresAt: Date.now() + 60_000,
+      user: { id: 1, username: "heima", email: "heima@example.com", displayName: null },
+    });
     expect(store.isAuthenticated).toBe(true);
     setActivePinia(createPinia());
     const restored = useSessionStore();

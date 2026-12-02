@@ -1,16 +1,15 @@
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { defineStore } from "pinia";
 import {
   readSession,
   saveSession,
   clearSession,
-  DEFAULT_SESSION,
 } from "../utils/auth";
 import type { AuthSession } from "../types";
 export const useSessionStore = defineStore("session", () => {
   const session = ref<AuthSession | null>(readSession());
-  const isAuthenticated = computed(() => !!session.value?.user?.id);
-  function login(nextSession: AuthSession = DEFAULT_SESSION) {
+  const isAuthenticated = computed(() => !!session.value && session.value.expiresAt > Date.now());
+  function login(nextSession: AuthSession) {
     saveSession(nextSession);
     session.value = nextSession;
   }
@@ -18,5 +17,11 @@ export const useSessionStore = defineStore("session", () => {
     clearSession();
     session.value = null;
   }
+  watch(session, (current, _, cleanup) => {
+    if (!current) return;
+    const timer = window.setTimeout(logout, Math.max(0, current.expiresAt - Date.now()));
+    cleanup(() => window.clearTimeout(timer));
+  }, { immediate: true, flush: "sync" });
+
   return { session, isAuthenticated, login, logout };
 });

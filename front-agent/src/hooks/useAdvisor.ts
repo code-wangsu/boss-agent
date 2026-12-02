@@ -46,7 +46,7 @@ export function useAdvisor(base: string) {
     if (e instanceof ApiError && e.status === 401) {
       logout();
       void router.replace({
-        path: base || "/",
+        path: base + "/login",
         query: { redirect: route.fullPath },
       });
     } else error.value = e instanceof Error ? e.message : "请求失败，请重试";

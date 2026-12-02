@@ -3,7 +3,7 @@ import { pcRoutes } from "./pc";
 import { mobileRoutes } from "./mobile";
 import { preferredPlatform } from "../configs/platform";
 import { protectedDestination } from "../utils/navigation";
-import { useSession } from "../hooks/useSession";
+import { useSessionStore } from "../stores/session";
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -19,7 +19,7 @@ router.beforeEach((to, from) => {
   if (
     !from.matched.length &&
     preferredPlatform() === "mobile" &&
-    ["/", "/advisor", "/apply"].includes(to.path)
+    ["/", "/advisor", "/apply", "/login"].includes(to.path)
   )
     return {
       path: to.path === "/" ? "/m" : "/m" + to.path,
@@ -28,6 +28,6 @@ router.beforeEach((to, from) => {
     };
   if (to.meta.requiresAuth)
     return (
-      protectedDestination(to.fullPath, !!useSession().session.value) ?? true
+      protectedDestination(to.fullPath, useSessionStore().isAuthenticated) ?? true
     );
 });

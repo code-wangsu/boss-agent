@@ -10,15 +10,16 @@ import {
   ElSkeleton,
   ElEmpty,
   ElDialog,
+  ElPagination,
 } from "element-plus";
 import BrandMark from "../../components/shared/BrandMark.vue";
 import ProductDetails from "../../components/shared/ProductDetails.vue";
 import ProductCard from "../../components/pc/ProductCard.vue";
-import AuthModal from "../../components/pc/AuthModal.vue";
 import { useProducts } from "../../hooks/useProducts";
 import { useHome } from "../../hooks/useHome";
-const { category, products, loading, error, reload } = useProducts();
-const { session, logout, authOpen, selectedProduct, consult, authenticated } =
+const { category, products, page, pageSize, total, loading, error, loadPage, reload } =
+  useProducts();
+const { session, logout, openLogin, selectedProduct, consult } =
   useHome("");
 const options = computed(() => [
   { label: translateUi("全部"), value: "all" },
@@ -43,12 +44,13 @@ const options = computed(() => [
           <AppPreferences /><HeaderAccount
             v-if="session"
             :name="session.user.displayName || session.user.username"
+            password-page="/login?mode=change"
             @logout="logout"
           /><ElButton
             v-else
             class="header-login"
             type="primary"
-            @click="authOpen = true"
+            @click="openLogin()"
             ><svg
               class="header-login__icon"
               viewBox="0 0 24 24"
@@ -81,7 +83,7 @@ const options = computed(() => [
           <span>{{
             loading
               ? $t("ui.loadingProducts")
-              : $t("home.count", { count: products.length })
+              : $t("home.count", { count: total })
           }}</span>
         </div>
         <div class="category-filter">
@@ -109,7 +111,18 @@ const options = computed(() => [
             @view="selectedProduct = $event"
           />
         </div>
-        <template v-else><ElEmpty :description="$t('home.empty')" /></template>
+        <ElEmpty v-else-if="!error" :description="$t('home.empty')" />
+        <ElPagination
+          v-if="total > pageSize"
+          class="product-pagination"
+          background
+          layout="prev, pager, next"
+          :current-page="page"
+          :page-size="pageSize"
+          :total="total"
+          :disabled="loading"
+          @update:current-page="loadPage"
+        />
       </section>
       <section class="service-strip" id="service">
         <div>
@@ -130,7 +143,7 @@ const options = computed(() => [
       </section>
     </main>
     <footer class="site-footer">{{ $t("home.footer") }}</footer>
-    <AuthModal v-model="authOpen" @success="authenticated" /><ElDialog
+    <ElDialog
       :model-value="!!selectedProduct"
       :title="selectedProduct?.name"
       width="620"
@@ -149,3 +162,10 @@ const options = computed(() => [
     >
   </div>
 </template>
+
+<style scoped>
+.product-pagination {
+  justify-content: center;
+  margin-top: 24px;
+}
+</style>

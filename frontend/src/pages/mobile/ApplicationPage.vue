@@ -1,7 +1,0 @@
-<script setup lang="ts">
-import { Button as VanButton, Steps as VanSteps, Step as VanStep } from 'vant';
-import BrandMark from '../../components/shared/BrandMark.vue';
-import { useApplication } from '../../hooks/useApplication';
-const { currentStep, paying, paid, error, productId, canPay, pay, applicationSteps } = useApplication('/m');
-</script>
-<template><div class="application-page"><header class="advisor-header"><BrandMark subtitle="投保流程"/><VanButton @click="$router.push('/m/advisor')">返回顾问</VanButton></header><main class="application-shell"><section class="application-header"><div><span>当前产品</span><h1>{{ productId ? `产品 ID：${productId}` : '未选择产品' }}</h1><p>投保以页面流程为主，顾问负责解释条款、填写项和注意事项。</p></div></section><section class="application-flow"><VanSteps :active="paid ? 5 : currentStep"><VanStep v-for="step in applicationSteps" :key="step">{{ step }}</VanStep></VanSteps><p v-if="error" role="alert">{{ error }}</p><div v-if="paid" role="status"><h2>投保成功</h2><p>保单状态已更新为投保成功，后续可以在理赔演示中查询到这份保单。</p></div><div v-else class="application-step-body"><h2>{{ applicationSteps[currentStep] }}</h2><p>演示版本暂不填写本步骤内容，点击按钮直接进入下一步。</p><p v-if="!canPay" role="alert">缺少方案项信息。请从保险方案产品卡片进入投保流程。</p><div class="application-actions"><VanButton v-if="currentStep > 0" @click="currentStep--">上一步</VanButton><VanButton v-if="currentStep === 4" type="primary" :loading="paying" :disabled="!canPay" @click="pay">支付</VanButton><VanButton v-else type="primary" @click="currentStep++">下一步</VanButton></div></div></section></main></div></template>

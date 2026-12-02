@@ -24,7 +24,7 @@ describe("两端路由和登录续接", () => {
   });
   it("未登录保留原始受保护地址，已登录可以访问", () => {
     expect(protectedDestination("/m/apply?plan_id=p&item_id=i", false)).toEqual(
-      { path: "/m", query: { redirect: "/m/apply?plan_id=p&item_id=i" } },
+      { path: "/m/login", query: { redirect: "/m/apply?plan_id=p&item_id=i" } },
     );
     expect(protectedDestination("/advisor", true)).toBeNull();
   });

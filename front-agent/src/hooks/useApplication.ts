@@ -41,7 +41,7 @@ export function useApplication(base: string) {
       if (e instanceof ApiError && e.status === 401) {
         logout();
         await router.replace({
-          path: base || "/",
+          path: base + "/login",
           query: { redirect: route.fullPath },
         });
       } else

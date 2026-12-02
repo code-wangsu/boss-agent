@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ name: string }>();
+defineProps<{ name: string; passwordPage: string }>();
 defineEmits<{ logout: [] }>();
 </script>
 <template>
@@ -9,7 +9,7 @@ defineEmits<{ logout: [] }>();
         <circle cx="12" cy="8" r="3.5" />
         <path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg
     ></span>
-    <span class="header-account__name" :title="name">{{ name }}</span>
+    <RouterLink class="header-account__name" :to="passwordPage" :title="$t('auth.change')" :aria-label="name + ' · ' + $t('auth.change')">{{ name }}</RouterLink>
     <span class="header-account__divider" aria-hidden="true" />
     <button
       class="header-account__logout"
@@ -66,6 +66,7 @@ defineEmits<{ logout: [] }>();
   font-weight: 500;
   color: var(--color-ink);
 }
+.header-account__name:hover { color: var(--color-primary); text-decoration: underline; }
 .header-account__divider {
   width: 1px;
   height: 16px;

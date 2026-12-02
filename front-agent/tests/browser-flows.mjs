@@ -3,7 +3,7 @@ const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
 );
 const origin = process.env.FRONT_AGENT_URL || "http://127.0.0.1:5713";
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
 const session = {
   user: {
     id: 1,
@@ -119,13 +119,21 @@ for (const mobile of [false, true]) {
       method,
       body: request.postDataJSON(),
       user: request.headers()["x-user-id"],
+      authorization: request.headers().authorization,
     });
-    const json = (body) =>
+    const json = (body, status = 200) =>
       route.fulfill({
-        status: 200,
+        status,
         contentType: "application/json",
         body: JSON.stringify(body),
       });
+    if (path === "/api/v1/auth/login")
+      return json({ ...session, access_token: "qa-access-token", expires_in: 1800 });
+    if (path === "/api/v1/auth/register") return json(session.user, 201);
+    if (path === "/api/v1/auth/request-password-reset") return json({ message: "OK" }, 202);
+    if (path === "/api/v1/auth/change-password" || path === "/api/v1/auth/logout")
+      return route.fulfill({ status: 204 });
+    if (path === "/api/v1/auth/reset-password") return route.fulfill({ status: 204 });
     if (path === "/api/v1/products") return json([]);
     if (path === "/api/v1/chat-threads")
       return json([
@@ -163,10 +171,29 @@ for (const mobile of [false, true]) {
     );
     await shown(page.getByRole("heading", { name: "欢迎来到安心保" }));
     assert.match(page.url(), /redirect=/);
-    await page
-      .locator(".el-dialog, .mobile-sheet")
-      .getByRole("button", { name: "登录", exact: true })
-      .click();
+    assert.equal(new URL(page.url()).pathname, `${base}/login`);
+    await page.getByRole("link", { name: "注册账号" }).click();
+    await page.getByLabel("用户名").fill("heima");
+    await page.getByLabel("邮箱").fill("heima@example.com");
+    await page.getByLabel("密码", { exact: true }).fill("qa-example-2026");
+    await page.getByLabel("确认密码").fill("qa-example-2026");
+    await page.getByRole("button", { name: "注册账号" }).click();
+    await shown(page.getByText("注册成功，请登录。"));
+    await page.getByRole("link", { name: "忘记密码？" }).click();
+    await page.getByLabel("邮箱").fill("heima@example.com");
+    await page.getByRole("button", { name: "发送重置邮件" }).click();
+    await shown(page.getByText("如果该邮箱关联有效账号，重置凭证将发送到该邮箱。"));
+    await page.getByLabel("邮件重置凭证").fill("qa-reset-token");
+    await page.getByLabel("新密码").fill("qa-updated-2026");
+    await page.getByLabel("确认密码").fill("qa-updated-2026");
+    await page.getByRole("button", { name: "重置密码" }).click();
+    await shown(page.getByText("密码已重置，请使用新密码登录。"));
+    assert.deepEqual(requests.find(r => r.path.endsWith("/reset-password"))?.body, {
+      token: "qa-reset-token", new_password: "qa-updated-2026",
+    });
+    await page.getByLabel("用户名").fill("heima");
+    await page.getByLabel("密码", { exact: true }).fill("qa-updated-2026");
+    await page.getByRole("button", { name: "登录", exact: true }).click();
     await page.waitForURL((url) => url.pathname === `${base}/apply`);
     assert.equal(new URL(page.url()).searchParams.get("plan_id"), "plan-1");
     assert.equal(new URL(page.url()).searchParams.get("item_id"), "item-1");
@@ -273,6 +300,30 @@ for (const mobile of [false, true]) {
       motion.animation.split(",").every((v) => parseFloat(v) <= 0.01),
       `reduced animation: ${motion.animation}`,
     );
+    await page.getByRole("button", { name: "Language", exact: true }).click();
+    await page.getByRole("menuitemradio", { name: "简体中文", exact: true }).click();
+    await page.goto(`${origin}${base || "/"}`);
+    await page.getByRole("link", { name: /修改密码/ }).click();
+    await page.getByLabel("当前密码").fill("qa-updated-2026");
+    await page.getByLabel("新密码").fill("qa-changed-2026");
+    await page.getByLabel("确认密码").fill("qa-changed-2026");
+    await page.getByRole("button", { name: "修改密码" }).click();
+    await shown(page.getByText("密码已修改，请重新登录。"));
+    const change = requests.find(r => r.path.endsWith("/change-password"));
+    assert.equal(change?.authorization, "Bearer qa-access-token");
+    assert.deepEqual(change?.body, { current_password: "qa-updated-2026", new_password: "qa-changed-2026" });
+
+    await page.getByLabel("密码", { exact: true }).fill("qa-changed-2026");
+    await page.getByRole("button", { name: "登录", exact: true }).click();
+    const logoutRequest = page.waitForRequest((request) => new URL(request.url()).pathname.endsWith("/auth/logout"));
+    await page.getByRole("button", { name: "退出", exact: true }).click();
+    await page.waitForURL((url) => url.pathname === `${base}/login`);
+    assert.equal(await page.evaluate(() => localStorage.getItem("insurance-mall-auth-v2")), null);
+    await logoutRequest;
+    await shown(page.getByRole("button", { name: "登录", exact: true }));
+    assert.equal(requests.find(r => r.path.endsWith("/logout"))?.authorization, "Bearer qa-access-token");
+    console.log(`PASS ${label}: password change and sign out`);
+
     assert.deepEqual(errors, []);
     console.log(
       `PASS ${label}: persisted locale/theme and reduced motion; no page errors`,

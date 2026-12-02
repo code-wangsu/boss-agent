@@ -4,6 +4,7 @@ export const pcRoutes: RouteRecordRaw[] = [
     path: "/",
     component: () => import("../layouts/PcLayout.vue"),
     children: [
+      { path: "login", component: () => import("../pages/AuthPage.vue") },
       { path: "", component: () => import("../pages/pc/HomePage.vue") },
       {
         path: "advisor",

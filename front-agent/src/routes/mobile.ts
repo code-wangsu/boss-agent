@@ -4,6 +4,7 @@ export const mobileRoutes: RouteRecordRaw[] = [
     path: "/m",
     component: () => import("../layouts/MobileLayout.vue"),
     children: [
+      { path: "login", component: () => import("../pages/AuthPage.vue") },
       { path: "", component: () => import("../pages/mobile/HomePage.vue") },
       {
         path: "advisor",

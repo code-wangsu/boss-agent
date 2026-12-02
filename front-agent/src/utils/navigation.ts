@@ -18,7 +18,7 @@ export function applicationLocation(
 export function protectedDestination(fullPath: string, authenticated: boolean) {
   if (authenticated) return null;
   return {
-    path: platformForPath(fullPath) === "mobile" ? "/m" : "/",
+    path: platformForPath(fullPath) === "mobile" ? "/m/login" : "/login",
     query: { redirect: fullPath },
   };
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { translateUi } from "../../configs/translate";
-import { computed } from "vue";
+import { computed, ref, watchEffect } from "vue";
 import HeaderAccount from "../../components/shared/HeaderAccount.vue";
 import AppPreferences from "../../components/shared/AppPreferences.vue";
 import {
@@ -14,11 +14,23 @@ import {
 import BrandMark from "../../components/shared/BrandMark.vue";
 import ProductDetails from "../../components/shared/ProductDetails.vue";
 import ProductCard from "../../components/mobile/ProductCard.vue";
-import AuthModal from "../../components/mobile/AuthModal.vue";
 import { useProducts } from "../../hooks/useProducts";
 import { useHome } from "../../hooks/useHome";
-const { category, products, loading, error, reload } = useProducts();
-const { session, logout, authOpen, selectedProduct, consult, authenticated } =
+const { category, products, total, loading, error, hasMore, loadMore, reload } =
+  useProducts(true);
+const loadTrigger = ref<HTMLElement | null>(null);
+
+watchEffect((cleanup) => {
+  const target = loadTrigger.value;
+  if (!target) return;
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) void loadMore();
+  }, { rootMargin: "0px 0px 120px 0px" });
+  observer.observe(target);
+  cleanup(() => observer.disconnect());
+}, { flush: "post" });
+const { session, logout, openLogin, selectedProduct, consult } =
   useHome("/m");
 const options = computed(() => [
   { label: translateUi("全部"), value: "all" },
@@ -43,12 +55,13 @@ const options = computed(() => [
           <AppPreferences /><HeaderAccount
             v-if="session"
             :name="session.user.displayName || session.user.username"
+            password-page="/m/login?mode=change"
             @logout="logout"
           /><VanButton
             v-else
             class="header-login"
             type="primary"
-            @click="authOpen = true"
+            @click="openLogin()"
             ><svg
               class="header-login__icon"
               viewBox="0 0 24 24"
@@ -79,9 +92,9 @@ const options = computed(() => [
             <p>{{ $t("home.choose") }}</p>
           </div>
           <span>{{
-            loading
+            loading && !products.length
               ? $t("ui.loadingProducts")
-              : $t("home.count", { count: products.length })
+              : $t("home.count", { count: total })
           }}</span>
         </div>
         <div class="category-filter">
@@ -93,14 +106,7 @@ const options = computed(() => [
               :title="option.label"
           /></VanTabs>
         </div>
-        <div v-if="error" role="alert" class="products-alert">
-          {{ translateUi(error) }}
-          <VanButton @click="reload">{{ $t("common.retry") }}</VanButton>
-        </div>
-        <div v-if="loading" class="product-grid">
-          <VanLoading>{{ $t("ui.loadingShort") }}</VanLoading>
-        </div>
-        <div v-else-if="products.length" class="product-grid">
+        <div v-if="products.length" class="product-grid">
           <ProductCard
             v-for="product in products"
             :key="product.id"
@@ -108,7 +114,15 @@ const options = computed(() => [
             @view="selectedProduct = $event"
           />
         </div>
-        <template v-else><VanEmpty :description="$t('home.empty')" /></template>
+        <div v-if="loading" class="product-load-status" role="status">
+          <VanLoading>{{ $t("ui.loadingShort") }}</VanLoading>
+        </div>
+        <div v-else-if="error" role="alert" class="products-alert">
+          {{ translateUi(error) }}
+          <VanButton @click="reload">{{ $t("common.retry") }}</VanButton>
+        </div>
+        <VanEmpty v-else-if="!products.length" :description="$t('home.empty')" />
+        <div v-else-if="hasMore" ref="loadTrigger" class="product-load-trigger" aria-hidden="true" />
       </section>
       <section class="service-strip" id="service">
         <div>
@@ -129,7 +143,7 @@ const options = computed(() => [
       </section>
     </main>
     <footer class="site-footer">{{ $t("home.footer") }}</footer>
-    <AuthModal v-model="authOpen" @success="authenticated" /><VanPopup
+    <VanPopup
       :show="!!selectedProduct"
       position="bottom"
       round
@@ -150,3 +164,15 @@ const options = computed(() => [
     >
   </div>
 </template>
+
+<style scoped>
+.product-load-status {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.product-load-trigger {
+  height: 1px;
+}
+</style>
