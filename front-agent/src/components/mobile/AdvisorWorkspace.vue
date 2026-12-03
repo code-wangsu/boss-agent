@@ -9,8 +9,10 @@ import {
   Popup as VanPopup,
 } from "vant";
 import BrandMark from "../shared/BrandMark.vue";
+import ChatEmptyState from "../shared/ChatEmptyState.vue";
 import MessageContent from "../shared/MessageContent.vue";
 import PlanConfirmation from "../shared/PlanConfirmation.vue";
+import ThreadList from "../shared/ThreadList.vue";
 import { useAdvisor } from "../../hooks/useAdvisor";
 import { applicationLocation } from "../../utils/navigation";
 import type { ChatThread } from "../../types";
@@ -37,6 +39,7 @@ const router = useRouter(),
   renaming = ref<ChatThread | null>(null),
   title = ref(""),
   deleting = ref<ChatThread | null>(null),
+  removing = ref(false),
   rejecting = ref(false),
   reason = ref("");
 function apply(target: { productId: string; planId: string; itemId: string }) {
@@ -48,8 +51,20 @@ function edit(thread: ChatThread) {
 }
 async function saveRename() {
   if (renaming.value && title.value.trim()) {
-    await renameThread(renaming.value.id, title.value);
-    renaming.value = null;
+    if (await renameThread(renaming.value.id, title.value)) {
+      renaming.value = null;
+    }
+  }
+}
+async function confirmDelete() {
+  if (!deleting.value || removing.value) return;
+  removing.value = true;
+  try {
+    if (await deleteThread(deleting.value.id)) {
+      deleting.value = null;
+    }
+  } finally {
+    removing.value = false;
   }
 }
 function keydown(e: Event | KeyboardEvent) {
@@ -92,45 +107,22 @@ watch(
           :disabled="sending || loading || creating"
           :loading="creating"
           @click="createThread"
+          ><svg class="thread-new-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" /></svg
           >{{ $t("advisor.new") }}</VanButton
         >
-        <div class="thread-list">
-          <p v-if="loading">{{ $t("common.loading") }}</p>
-          <div
-            v-for="thread in threads"
-            :key="thread.id"
-            class="thread-item"
-            :class="{ 'is-active': thread.id === activeThreadId }"
-          >
-            <button
-              :disabled="sending"
-              @click="
-                openThread(thread.id);
-                showThreads = false;
-              "
-            >
-              <span class="thread-text"
-                ><strong>{{ translateUi(thread.title) }}</strong
-                ><small>{{
-                  new Date(thread.created_at).toLocaleString($i18n.locale)
-                }}</small></span
-              >
-            </button>
-            <div class="thread-actions">
-              <VanButton
-                :disabled="sending"
-                size="small"
-                @click="edit(thread)"
-                >{{ $t("advisor.renameShort") }}</VanButton
-              ><VanButton
-                :disabled="sending"
-                size="small"
-                @click="deleting = thread"
-                >{{ $t("advisor.deleteShort") }}</VanButton
-              >
-            </div>
-          </div>
-        </div>
+        <ThreadList
+          :threads="threads"
+          :active-thread-id="activeThreadId"
+          :loading="loading"
+          :sending="sending"
+          @select="
+            openThread($event);
+            showThreads = false;
+          "
+          @edit="edit"
+          @remove="deleting = $event"
+        />
       </aside>
       <section class="chat-panel">
         <p v-if="error" class="chat-alert" role="alert">
@@ -140,10 +132,7 @@ watch(
           <div v-if="loading" class="chat-loading">
             {{ $t("common.loading") }}
           </div>
-          <div v-else-if="!messages.length" class="chat-empty">
-            <h1>{{ $t("advisor.greeting") }}</h1>
-            <p>{{ $t("advisor.welcome") }}</p>
-          </div>
+          <ChatEmptyState v-else-if="!messages.length" />
           <div
             v-for="(message, index) in messages"
             :key="index"
@@ -228,10 +217,8 @@ watch(
       <p>{{ $t("advisor.deleteHint") }}</p>
       <VanButton
         type="danger"
-        @click="
-          deleteThread(deleting!.id);
-          deleting = null;
-        "
+        :loading="removing"
+        @click="confirmDelete"
         >{{ $t("advisor.deleteShort") }}</VanButton
       ></VanPopup
     ><VanPopup

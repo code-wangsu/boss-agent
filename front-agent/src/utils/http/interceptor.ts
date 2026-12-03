@@ -51,15 +51,23 @@ export default class Interceptor {
       headers.set("Accept-Language", this.getCurrentLocale());
     }
 
+    const session = readSession();
     const resolvedUserId =
       nextConfig.userId ??
-      (nextConfig.skipUserHeader ? undefined : readSession()?.user?.id);
+      (nextConfig.skipUserHeader ? undefined : session?.user?.id);
     if (
       resolvedUserId !== undefined &&
       resolvedUserId !== null &&
       !headers.has("x-user-id")
     ) {
       headers.set("x-user-id", String(resolvedUserId));
+    }
+    if (
+      !nextConfig.skipUserHeader &&
+      session?.accessToken &&
+      !headers.has("Authorization")
+    ) {
+      headers.set("Authorization", `Bearer ${session.accessToken}`);
     }
 
     // FormData 上传时移除 Content-Type，由浏览器/axios 自动补齐 boundary
@@ -88,14 +96,21 @@ export default class Interceptor {
     }
 
     if (
-      response.status !== HTTP_STATUS_OK ||
+      response.status < HTTP_STATUS_OK ||
+      response.status >= 300 ||
       this.shouldBypassBusinessCheck(config)
     ) {
       return config.rawResponse ? response : response.data;
     }
 
-    if (this.isBusinessSuccess(response.data) || config.hasMessage) {
+    if (config.hasMessage) {
       return config.rawResponse ? response : response.data;
+    }
+
+    if (this.isBusinessSuccess(response.data)) {
+      return config.rawResponse
+        ? response
+        : this.unwrapResponseData(response.data);
     }
 
     if (!config.silent) {
@@ -180,6 +195,26 @@ export default class Interceptor {
     }
 
     return true;
+  }
+
+  /**
+   * 解包统一响应体 { successful, code, message, data }，兼容未包装的直接响应。
+   */
+  unwrapResponseData(data: unknown): unknown {
+    if (
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data) ||
+      !("data" in data)
+    ) {
+      return data;
+    }
+
+    if ("code" in data || this.getBusinessSuccessFlag(data) !== undefined) {
+      return (data as { data: unknown }).data;
+    }
+
+    return data;
   }
 
   /**

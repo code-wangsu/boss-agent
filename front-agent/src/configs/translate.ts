@@ -1,6 +1,6 @@
 import { i18n } from "./i18n";
 const keys: Record<string, string> = {
-  安心保: "common.brand",
+  健康保: "common.brand",
   保险优选平台: "common.platform",
   登录: "common.login",
   退出: "common.logout",
@@ -48,7 +48,7 @@ const keys: Record<string, string> = {
   年: "home.year",
   产品亮点: "home.highlights",
   咨询顾问: "home.consultAdvisor",
-  欢迎来到安心保: "auth.welcome",
+  欢迎来到健康保: "auth.welcome",
   登录后可使用智能顾问服务: "auth.subtitle",
   用户名: "auth.username",
   密码: "auth.password",
@@ -61,7 +61,7 @@ const keys: Record<string, string> = {
   删除会话: "advisor.delete",
   删除: "advisor.deleteShort",
   "删除后会同时清理该会话的历史状态。": "advisor.deleteHint",
-  "你好，我是安心保智能顾问": "advisor.greeting",
+  "你好，我是健康保智能顾问": "advisor.greeting",
   "告诉我你的年龄、职业、预算和关注的保障类型，我会协助你梳理保险方案。":
     "advisor.welcome",
   "描述你的保险需求，例如：30岁，有医保，预算每年3000元": "advisor.placeholder",
@@ -137,6 +137,7 @@ const keys: Record<string, string> = {
   取消保存保险方案: "ui.cancelSavingPlan",
   用户未填写原因: "ui.noReason",
   保险咨询: "ui.defaultConsultation",
+  新会话: "ui.defaultConsultation",
   "查看详情 ›": "ui.viewDetailsArrow",
   "/ 年": "ui.perYear",
 };

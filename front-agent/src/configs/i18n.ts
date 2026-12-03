@@ -4,7 +4,7 @@ export const messages = {
   "zh-CN": {
     ui: zhUi,
     common: {
-      brand: "安心保",
+      brand: "健康保",
       platform: "保险优选平台",
       login: "登录",
       logout: "退出",
@@ -54,7 +54,7 @@ export const messages = {
       consultAdvisor: "咨询顾问",
     },
     auth: {
-      welcome: "欢迎来到安心保",
+      welcome: "欢迎来到健康保",
       subtitle: "登录后可使用智能顾问服务",
       register: "注册账号",
       reset: "重置密码",
@@ -93,7 +93,8 @@ export const messages = {
       delete: "删除会话",
       deleteShort: "删除",
       deleteHint: "删除后会同时清理该会话的历史状态。",
-      greeting: "你好，我是安心保智能顾问",
+      emptyThreads: "暂无会话记录",
+      greeting: "你好，我是健康保智能顾问",
       welcome:
         "告诉我你的年龄、职业、预算和关注的保障类型，我会协助你梳理保险方案。",
       placeholder: "描述你的保险需求，例如：30岁，有医保，预算每年3000元",
@@ -232,6 +233,7 @@ export const messages = {
       delete: "Delete chat",
       deleteShort: "Delete",
       deleteHint: "Deleting this chat also removes its history.",
+      emptyThreads: "No chats yet",
       greeting: "Hello, I’m your Assure advisor",
       welcome:
         "Share your age, occupation, budget and coverage priorities. I will help you build an insurance plan.",

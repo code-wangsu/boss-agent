@@ -19,3 +19,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+
+
+admin-agent/node_modules/
+admin-agent/dist/
+admin-agent/dist-admin/
+service-agent/.env

@@ -1,0 +1,144 @@
+:root {
+  color-scheme: light;
+
+  --app-font-family-regular:
+    "PingFang SC Regular", "PingFangSC-Regular", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --app-font-family-medium:
+    "PingFang SC Medium", "PingFangSC-Medium", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --app-font-family-semibold:
+    "PingFang SC Semibold", "PingFangSC-Semibold", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --app-font-weight-regular: 400;
+  --app-font-weight-medium: 500;
+  --app-font-weight-semibold: 600;
+
+  /* 默认主题：浅蓝色（对齐财务中心主视觉） */
+  --app-primary: #5b9de2;
+  --app-primary-strong: #3478b9;
+  --app-primary-soft: color-mix(in srgb, var(--app-primary) 12%, transparent);
+  --app-primary-muted: color-mix(in srgb, var(--app-primary) 24%, white);
+
+  --app-bg: color-mix(in srgb, var(--app-primary) 4%, #f7f9fc);
+  --app-bg-elevated: rgba(255, 255, 255, 0.94);
+  --app-bg-soft: color-mix(in srgb, var(--app-primary) 7%, #f8fafc);
+  --app-card-bg: rgba(255, 255, 255, 0.97);
+  --app-card-border: color-mix(in srgb, var(--app-primary) 17%, #e7edf3);
+
+  /* 深色顶栏与深色侧栏 */
+  --app-shell-header-start: color-mix(in srgb, var(--app-primary) 18%, #092431);
+  --app-shell-header-end: color-mix(in srgb, var(--app-primary) 10%, #071c28);
+  --app-shell-sidebar-start: color-mix(in srgb, var(--app-primary) 14%, #082735);
+  --app-shell-sidebar-end: color-mix(in srgb, var(--app-primary) 20%, #0a3243);
+  --app-shell-accent: var(--app-primary);
+  --app-shell-border: color-mix(in srgb, var(--app-primary) 28%, transparent);
+  --app-shell-canvas: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--app-primary) 7%, #f2f5f9) 0%,
+    color-mix(in srgb, var(--app-primary) 5%, #e9eff5) 52%,
+    color-mix(in srgb, var(--app-primary) 4%, #e4ebf2) 100%
+  );
+
+  /* 弹窗、表格与滚动条 */
+  --app-dialog-header-bg: color-mix(in srgb, var(--app-primary) 9%, #f7faff);
+  --app-dialog-header-border: color-mix(in srgb, var(--app-primary) 18%, #e4ebf2);
+  --app-dialog-accent: var(--app-primary-strong);
+  --app-dialog-title: color-mix(in srgb, var(--app-primary-strong) 78%, #24384b);
+  --app-dialog-close: color-mix(in srgb, var(--app-primary-strong) 62%, #617589);
+  --app-dialog-close-hover-bg: var(--app-primary-soft);
+
+  --app-table-surface-bg: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--app-primary) 9%, #ffffff) 0%,
+    color-mix(in srgb, var(--app-primary) 3%, #ffffff) 38%,
+    #ffffff 100%
+  );
+  --app-table-surface-shadow:
+    0 0 0 1px color-mix(in srgb, var(--app-primary) 7%, transparent),
+    0 18px 40px color-mix(in srgb, var(--app-primary-strong) 14%, transparent),
+    0 6px 16px color-mix(in srgb, var(--app-primary) 10%, transparent),
+    0 1px 2px color-mix(in srgb, var(--app-primary) 8%, transparent);
+  --app-table-header-bg: color-mix(in srgb, var(--app-primary) 9%, #f4f8fb);
+  --app-table-header-text: color-mix(in srgb, var(--app-primary-strong) 72%, #24384b);
+  --app-table-row-hover: color-mix(in srgb, var(--app-primary) 7%, white);
+  --app-table-pagination-bg: color-mix(in srgb, var(--app-primary) 6%, #f6f9fc);
+  --app-table-pagination-border: color-mix(in srgb, var(--app-primary) 16%, #dce6ef);
+  --app-table-border: color-mix(in srgb, var(--app-primary) 18%, #d5e0ea);
+
+  --app-scrollbar-track: color-mix(in srgb, var(--app-primary) 8%, transparent);
+  --app-scrollbar-track-hover: color-mix(in srgb, var(--app-primary) 13%, transparent);
+  --app-scrollbar-thumb: color-mix(in srgb, var(--app-primary-strong) 44%, transparent);
+  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--app-primary-strong) 64%, transparent);
+
+  /* 语义色与文字色 */
+  --app-success: #3a9a63;
+  --app-warning: #e6a23c;
+  --app-danger: #f56c6c;
+  --app-text-main: #293b4c;
+  --app-text-secondary: #66798b;
+  --app-text-light: #96a5b4;
+
+  /* 尺寸与圆角 */
+  --app-radius-card: 16px;
+  --app-radius-block: 8px;
+  --app-radius-button: 6px;
+  --app-radius-pill: 999px;
+  --app-shadow-card: 0 6px 20px color-mix(in srgb, var(--app-primary-strong) 8%, transparent);
+  --app-shadow-floating: 0 12px 30px color-mix(in srgb, var(--app-primary-strong) 13%, transparent);
+  --app-sidebar-width: 240px;
+  --app-sidebar-width-collapsed: 64px;
+  --app-header-height: 56px;
+  --app-scrollbar-size: 8px;
+
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-space-5: 20px;
+  --app-space-6: 24px;
+  --app-query-label-width: 96px;
+
+  --app-font-xs: 12px;
+  --app-font-sm: 13px;
+  --app-font-base: 14px;
+  --app-font-md: 15px;
+  --app-font-lg: 16px;
+  --app-font-menu: 13px;
+  --app-font-menu-sub: 12px;
+  --app-font-menu-title: 15px;
+  --app-font-menu-sub-title: 11px;
+  --app-font-menu-icon: 16px;
+  --app-menu-item-height: 42px;
+  --app-button-height: 32px;
+  --app-button-padding-x: 14px;
+  --app-button-font-size: var(--app-font-sm);
+  --app-control-height: 32px;
+  --app-table-cell-padding-y: 9px;
+
+  /* Element Plus 变量映射 */
+  --el-color-primary: var(--app-primary);
+  --el-color-primary-dark-2: var(--app-primary-strong);
+  --el-color-primary-light-3: color-mix(in srgb, var(--app-primary) 70%, white);
+  --el-color-primary-light-5: color-mix(in srgb, var(--app-primary) 50%, white);
+  --el-color-primary-light-7: color-mix(in srgb, var(--app-primary) 30%, white);
+  --el-color-primary-light-8: color-mix(in srgb, var(--app-primary) 20%, white);
+  --el-color-primary-light-9: color-mix(in srgb, var(--app-primary) 10%, white);
+  --el-font-family: var(--app-font-family-regular);
+  --el-font-size-base: var(--app-font-base);
+}
+
+:root[data-app-theme="mint-green"] {
+  --app-primary: #56b88a;
+  --app-primary-strong: #348b63;
+}
+
+:root[data-app-theme="omp-blue"] {
+  --app-primary: #3a64e6;
+  --app-primary-strong: #2a4fc4;
+}
+
+:root[data-app-theme="qin-purple"] {
+  --app-primary: #a48ce6;
+  --app-primary-strong: #7e68c4;
+}

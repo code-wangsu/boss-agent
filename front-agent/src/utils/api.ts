@@ -6,6 +6,7 @@ import type {
   Product,
 } from "../types";
 import http, { API_BASE, ApiError } from "./http";
+import { readSession } from "./auth";
 
 export { API_BASE, ApiError };
 
@@ -74,10 +75,22 @@ export function listChatThreads(userId: number): Promise<ChatThread[]> {
   });
 }
 
+/** 查询指定对话线程详情 */
+export function getChatThread(
+  userId: number,
+  threadId: string,
+): Promise<ChatThread> {
+  return http.get<ChatThread>({
+    url: `/chat-threads/${encodeURIComponent(threadId)}`,
+    userId,
+    silent: true,
+  });
+}
+
 /** 创建新的智能顾问对话线程 */
 export function createChatThread(
   userId: number,
-  title = "保险咨询",
+  title = "新会话",
 ): Promise<ChatThread> {
     return http.post<ChatThread>({
       url: "/chat-threads",
@@ -94,6 +107,7 @@ export function getChatHistory(
   return http.get<ChatHistory>({
         url: `/chat-threads/${encodeURIComponent(threadId)}/messages`,
         userId,
+        silent: true,
   });
 }
 
@@ -135,12 +149,14 @@ export async function streamChat(
       },
       signal?: AbortSignal,
     ): Promise<void> {
+      const accessToken = readSession()?.accessToken;
       const response = await fetch(`${API_BASE}/chat`, {
         signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "x-user-id": String(userId),
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
         body: JSON.stringify({ thread_id: threadId, ...input }),
       });

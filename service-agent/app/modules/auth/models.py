@@ -3,10 +3,10 @@ from datetime import datetime
 from sqlalchemy import BigInteger, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.common.models import Base
+from app.common.models import Base, CreateAtMixin, UpdateAtMixin
 
 
-class User(Base):
+class User(Base, CreateAtMixin, UpdateAtMixin):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)

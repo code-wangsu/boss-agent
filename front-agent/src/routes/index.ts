@@ -26,7 +26,7 @@ router.beforeEach((to, from) => {
       query: to.query,
       hash: to.hash,
     };
-  if (to.meta.requiresAuth)
+  if (to.meta.requiresAuth !== false)
     return (
       protectedDestination(to.fullPath, useSessionStore().isAuthenticated) ?? true
     );

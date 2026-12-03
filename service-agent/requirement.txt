@@ -1,6 +1,7 @@
 aiostream>=0.7.1
 aiomysql>=0.2.0
 beautifulsoup4>=4.15.0
+cos-python-sdk-v5>=1.9.30
 dashscope>=1.26.4
 email-validator>=2.2.0
 fastapi>=0.139.2
@@ -24,6 +25,8 @@ pyjwt>=2.13.0
 pymilvus>=3.0.0
 pypdf>=6.14.2
 python-dotenv>=1.2.4
+python-multipart>=0.0.20
+redis>=5.2,<9
 sqlalchemy[asyncio]>=2.0.51
 starlette>=1.7.0
 structlog>=26.1.0

@@ -301,10 +301,18 @@
 .mobile-app .thread-text small {
   font-size: 22rpx;
 }
-.mobile-app .thread-actions .van-button {
-  min-height: 88rpx;
-  padding: 14rpx 22rpx;
-  font-size: 24rpx;
+.mobile-app .thread-actions {
+  opacity: 1;
+  gap: 8rpx;
+}
+.mobile-app .thread-action {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+}
+.mobile-app .thread-action svg {
+  width: 32rpx;
+  height: 32rpx;
 }
 .mobile-app .chat-panel {
   border: 0;
@@ -317,12 +325,15 @@
 .mobile-app .chat-empty {
   max-width: 620rpx;
 }
-.mobile-app .chat-empty:before {
-  width: 140rpx;
-  height: 140rpx;
-  border-width: 32rpx;
-  border-radius: 42rpx;
-  margin-bottom: 40rpx;
+.mobile-app .chat-empty__badge {
+  width: 136rpx;
+  height: 136rpx;
+  border-radius: 40rpx;
+  margin-bottom: 36rpx;
+}
+.mobile-app .chat-empty__badge svg {
+  width: 78rpx;
+  height: 78rpx;
 }
 .mobile-app .chat-empty h1 {
   font-size: 42rpx;
@@ -549,7 +560,7 @@
   .mobile-app .chat-scroll {
     padding-block: 16px;
   }
-  .mobile-app .chat-empty:before {
+  .mobile-app .chat-empty__badge {
     display: none;
   }
 }

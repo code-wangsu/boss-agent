@@ -6,7 +6,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("原有聊天流协议", () => {
   it("处理跨网络分块的中文、附加信息与方案中断", async () => {
     const events =
-      'event: message\r\ndata: "安心保障"\r\n\r\nevent: additional_info\ndata: {"plan_items":[{"id":"i"}]}\n\nevent: interrupt\ndata: {"plan":{"id":"p"},"confirm_info":"请确认","action":["approve","reject"]}';
+      'event: message\r\ndata: "健康保障"\r\n\r\nevent: additional_info\ndata: {"plan_items":[{"id":"i"}]}\n\nevent: interrupt\ndata: {"plan":{"id":"p"},"confirm_info":"请确认","action":["approve","reject"]}';
     const bytes = new TextEncoder().encode(events);
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
@@ -26,7 +26,7 @@ describe("原有聊天流协议", () => {
       { message: "你好" },
       { onMessage, onAdditionalInfo, onInterrupt },
     );
-    expect(onMessage).toHaveBeenCalledWith("安心保障");
+    expect(onMessage).toHaveBeenCalledWith("健康保障");
     expect(onAdditionalInfo).toHaveBeenCalledWith({
       plan_items: [{ id: "i" }],
     });

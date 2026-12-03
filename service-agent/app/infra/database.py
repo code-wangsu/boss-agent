@@ -21,11 +21,13 @@ DATABASE_URL = settings.db.get_url
 # 创建异步数据库引擎
 engine: AsyncEngine = create_async_engine(
     DATABASE_URL,
-    echo = settings.db.echo,
-    pool_size = settings.db.pool_size,
-    max_overflow = settings.db.max_overflow,
-    pool_recycle = settings.db.pool_recycle,
-    pool_pre_ping = True,
+    echo=settings.db.echo,
+    pool_size=settings.db.pool_size,
+    max_overflow=settings.db.max_overflow,
+    pool_recycle=min(settings.db.pool_recycle, 300),
+    pool_timeout=15,
+    pool_pre_ping=True,
+    connect_args={"connect_timeout": 10},
 )
 
 # 创建异步 Session 工厂

@@ -70,11 +70,25 @@ class LoggingSettings(EnvSettings):
     """日志相关配置"""
     level: str = Field(alias="LOGGING_LEVEL", default="INFO")
 
+
+class CosSettings(EnvSettings):
+    """腾讯云 COS 对象存储配置"""
+    secret_id: str = Field(alias="COS_SECRET_ID", default="")
+    secret_key: str = Field(alias="COS_SECRET_KEY", default="")
+    region: str = Field(alias="COS_REGION", default="ap-beijing")
+    bucket: str = Field(alias="COS_BUCKET", default="")
+    scheme: str = Field(alias="COS_SCHEME", default="https")
+    token: str | None = Field(alias="COS_TOKEN", default=None)
+    prefix: str = Field(alias="COS_PREFIX", default="products")
+    public_base_url: str = Field(alias="COS_PUBLIC_BASE_URL", default="")
+
+
 class Settings(BaseSettings):
     app: AppSettings = Field(default_factory=AppSettings)
     db: DatabaseSettings = Field(default_factory=DatabaseSettings)
     llm: LLMSettings = Field(default_factory=LLMSettings)
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
+    cos: CosSettings = Field(default_factory=CosSettings)
 
 # 直接初始化 Settings 类
 settings = Settings()

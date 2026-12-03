@@ -1,8 +1,14 @@
 import { computed, onScopeDispose, ref, watch } from "vue";
-import { listProducts } from "../utils/api";
+import { useRoute, useRouter } from "vue-router";
+import { ApiError, listProducts } from "../utils/api";
+import { useSession } from "./useSession";
+import { protectedDestination } from "../utils/navigation";
 import type { Product, InsuranceCategory } from "../types";
 
 export function useProducts(append = false) {
+  const route = useRoute();
+  const router = useRouter();
+  const { logout } = useSession();
   const category = ref<InsuranceCategory | "all">("all");
   const products = ref<Product[]>([]);
   const page = ref(1);
@@ -42,6 +48,12 @@ export function useProducts(append = false) {
       page.value = result.page;
       total.value = result.total;
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        logout();
+        const target = protectedDestination(route.fullPath, false);
+        if (target) void router.replace(target);
+        return;
+      }
       if (!request.signal.aborted) {
         error.value = e instanceof Error ? e.message : "产品加载失败";
       }

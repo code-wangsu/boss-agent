@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import EnvSettings
+from app.infra.redis_sessions import login_sessions
 from app.modules.auth.mail import send_reset_token
 from app.modules.auth.models import User
 from app.modules.auth.repository import UserRepository
@@ -84,7 +85,9 @@ def password_stamp(user: User, secret: str) -> str:
     return hmac.digest(secret.encode(), user.password_hash.encode(), "sha256").hex()
 
 
-def issue_token(user: User, purpose: str, lifetime: timedelta) -> str:
+def issue_token(
+    user: User, purpose: str, lifetime: timedelta, *, jti: str | None = None
+) -> str:
     secret = signing_key()
     now = datetime.now(UTC)
     return jwt.encode(
@@ -92,7 +95,7 @@ def issue_token(user: User, purpose: str, lifetime: timedelta) -> str:
             "sub": str(user.id),
             "iss": issuer,
             "aud": purpose,
-            "jti": uuid4().hex,
+            "jti": jti or uuid4().hex,
             "pwd": password_stamp(user, secret),
             "iat": now,
             "exp": now + lifetime,
@@ -137,8 +140,11 @@ class AuthService:
         )
         if user is None or user.status != "active" or not valid:
             raise unauthorized("用户名或密码错误")
+        jti = uuid4().hex
+        token = issue_token(user, "access", token_lifetime, jti=jti)
+        await login_sessions.create(jti, user.id, int(token_lifetime.total_seconds()))
         return LoginResponse(
-            access_token=issue_token(user, "access", token_lifetime),
+            access_token=token,
             expires_in=int(token_lifetime.total_seconds()),
             user=public_user(user),
         )
@@ -164,7 +170,7 @@ class AuthService:
         if user is None or not hmac.compare_digest(claims["pwd"], password_stamp(user, secret)):
             raise invalid
         jti = claims["jti"]
-        if purpose == "access" and await self.repository.is_revoked(jti):
+        if purpose == "access" and not await login_sessions.matches(jti, user_id):
             raise invalid
         return user, jti, expires_at
 
@@ -173,11 +179,8 @@ class AuthService:
         return public_user(user)
 
     async def logout(self, token: str) -> None:
-        _, jti, expires_at = await self._validate_token(token, "access")
-        await self.repository.revoke(
-            jti, expires_at.replace(tzinfo=None), datetime.now(UTC).replace(tzinfo=None)
-        )
-        await self.session.commit()
+        _, jti, _ = await self._validate_token(token, "access")
+        await login_sessions.delete(jti)
 
     async def change_password(self, token: str, current: str, new: str) -> None:
         user, _, _ = await self._validate_token(token, "access", lock=True)

@@ -1,0 +1,179 @@
+@use "./theme.scss";
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+html {
+  font-size: var(--app-font-base);
+}
+
+body {
+  margin: 0;
+  font-family: var(--app-font-family-regular);
+  font-weight: var(--app-font-weight-regular);
+  font-size: var(--app-font-base);
+  line-height: $line-height-base;
+  background:
+    radial-gradient(circle at top left, var(--app-primary-soft), transparent 36%),
+    radial-gradient(
+      circle at top right,
+      color-mix(in srgb, var(--app-primary) 6%, transparent),
+      transparent 32%
+    ),
+    var(--app-shell-canvas);
+  color: var(--app-text-main);
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-color: var(--app-scrollbar-thumb) var(--app-scrollbar-track);
+  scrollbar-width: thin;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+*::-webkit-scrollbar {
+  width: var(--app-scrollbar-size);
+  height: var(--app-scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--app-scrollbar-track);
+  border-radius: var(--app-radius-pill);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--app-scrollbar-thumb);
+  border: 2px solid transparent;
+  border-radius: var(--app-radius-pill);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--app-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+.el-button {
+  border-radius: var(--app-radius-button);
+  font-size: var(--app-button-font-size);
+  font-weight: 500;
+}
+
+.el-button:not(.is-link):not(.is-text) {
+  height: var(--app-button-height);
+  padding-right: var(--app-button-padding-x);
+  padding-left: var(--app-button-padding-x);
+}
+
+.el-button--primary {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--app-primary) 18%, transparent);
+}
+
+.el-button--primary.is-plain:not(.app-create-button) {
+  --el-button-bg-color: var(--app-primary-soft);
+  --el-button-text-color: var(--app-primary-strong);
+  --el-button-border-color: color-mix(in srgb, var(--app-primary) 32%, transparent);
+  --el-button-hover-bg-color: var(--app-primary);
+  --el-button-hover-text-color: #fff;
+  --el-button-hover-border-color: var(--app-primary);
+  box-shadow: none;
+}
+
+.app-create-button.el-button--primary.is-plain {
+  --el-button-bg-color: var(--app-primary-soft);
+  --el-button-text-color: var(--app-primary-strong);
+  --el-button-border-color: color-mix(in srgb, var(--app-primary) 32%, transparent);
+  --el-button-hover-bg-color: var(--app-primary);
+  --el-button-hover-text-color: #fff;
+  --el-button-hover-border-color: var(--app-primary);
+  border-radius: var(--app-radius-button);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.el-table {
+  --el-table-header-bg-color: var(--app-table-header-bg);
+  --el-table-row-hover-bg-color: var(--app-table-row-hover);
+  --el-table-border-color: var(--app-table-border);
+  --el-table-header-text-color: var(--app-table-header-text);
+  --el-table-text-color: var(--app-text-secondary);
+}
+
+.el-table .el-table__cell {
+  padding-top: var(--app-table-cell-padding-y);
+  padding-bottom: var(--app-table-cell-padding-y);
+  font-size: var(--app-font-sm);
+}
+
+.app-table__actions {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+
+  .el-button {
+    margin: 0;
+    height: 22px;
+    min-height: 22px;
+    padding: 0 6px;
+    font-size: var(--app-font-xs);
+    font-weight: var(--app-font-weight-medium);
+    border: 0 !important;
+    border-radius: $radius-md;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .el-button--primary {
+    color: var(--app-primary-strong);
+    &:hover {
+      background: color-mix(in srgb, var(--app-primary) 12%, transparent) !important;
+    }
+  }
+
+  .el-button--success {
+    color: var(--app-success);
+    &:hover {
+      background: color-mix(in srgb, var(--app-success) 10%, transparent) !important;
+    }
+  }
+
+  .el-button--danger {
+    color: var(--app-danger);
+    &:hover {
+      background: color-mix(in srgb, var(--app-danger) 10%, transparent) !important;
+    }
+  }
+}
+
+/* 侧栏折叠浮层菜单 */
+.admin-sidebar-popper.el-menu--popup {
+  background: #0c3a4f !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  .el-menu-item {
+    color: #cbdbe6;
+
+    &:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    &.is-active {
+      color: #fff;
+      background: rgba(91, 157, 226, 0.22);
+    }
+  }
+}

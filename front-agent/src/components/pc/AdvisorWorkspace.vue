@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { translateUi } from "../../configs/translate";
 import AppPreferences from "../../components/shared/AppPreferences.vue";
-import { ref, watch, nextTick } from "vue";
+import { computed, ref, watch, nextTick } from "vue";
 import { useRouter } from "vue-router";
 import { ElButton, ElInput, ElDialog } from "element-plus";
 import BrandMark from "../shared/BrandMark.vue";
+import ChatEmptyState from "../shared/ChatEmptyState.vue";
 import MessageContent from "../shared/MessageContent.vue";
 import PlanConfirmation from "../shared/PlanConfirmation.vue";
+import ThreadList from "../shared/ThreadList.vue";
 import { useAdvisor } from "../../hooks/useAdvisor";
+import { useSession } from "../../hooks/useSession";
 import { applicationLocation } from "../../utils/navigation";
 import type { ChatThread } from "../../types";
 const {
@@ -28,11 +31,14 @@ const {
   send,
 } = useAdvisor("");
 const router = useRouter(),
+  { session } = useSession(),
+  accountName = computed(() => session.value?.user.displayName || session.value?.user.username || ""),
   bottom = ref<HTMLElement | null>(null),
   showThreads = ref(false),
   renaming = ref<ChatThread | null>(null),
   title = ref(""),
   deleting = ref<ChatThread | null>(null),
+  removing = ref(false),
   rejecting = ref(false),
   reason = ref("");
 function apply(target: { productId: string; planId: string; itemId: string }) {
@@ -44,8 +50,20 @@ function edit(thread: ChatThread) {
 }
 async function saveRename() {
   if (renaming.value && title.value.trim()) {
-    await renameThread(renaming.value.id, title.value);
-    renaming.value = null;
+    if (await renameThread(renaming.value.id, title.value)) {
+      renaming.value = null;
+    }
+  }
+}
+async function confirmDelete() {
+  if (!deleting.value || removing.value) return;
+  removing.value = true;
+  try {
+    if (await deleteThread(deleting.value.id)) {
+      deleting.value = null;
+    }
+  } finally {
+    removing.value = false;
   }
 }
 function keydown(e: Event | KeyboardEvent) {
@@ -72,13 +90,18 @@ watch(
     <header class="advisor-header">
       <BrandMark :subtitle="$t('advisor.title')" />
       <div>
-        <AppPreferences /><ElButton
+        <AppPreferences /><span v-if="accountName" class="advisor-user">{{
+          accountName
+        }}</span
+        ><ElButton
           v-if="false"
           @click="showThreads = !showThreads"
           >{{ $t("advisor.sessions") }}</ElButton
-        ><ElButton :disabled="sending" @click="$router.push('/')">{{
-          $t("advisor.back")
-        }}</ElButton>
+        ><ElButton :disabled="sending" @click="$router.push('/')"
+          ><svg class="advisor-back-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" /></svg
+          >{{ $t("advisor.back") }}</ElButton
+        >
       </div>
     </header>
     <main class="advisor-workspace">
@@ -88,45 +111,22 @@ watch(
           :disabled="sending || loading || creating"
           :loading="creating"
           @click="createThread"
+          ><svg class="thread-new-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" /></svg
           >{{ $t("advisor.new") }}</ElButton
         >
-        <div class="thread-list">
-          <p v-if="loading">{{ $t("common.loading") }}</p>
-          <div
-            v-for="thread in threads"
-            :key="thread.id"
-            class="thread-item"
-            :class="{ 'is-active': thread.id === activeThreadId }"
-          >
-            <button
-              :disabled="sending"
-              @click="
-                openThread(thread.id);
-                showThreads = false;
-              "
-            >
-              <span class="thread-text"
-                ><strong>{{ translateUi(thread.title) }}</strong
-                ><small>{{
-                  new Date(thread.created_at).toLocaleString($i18n.locale)
-                }}</small></span
-              >
-            </button>
-            <div class="thread-actions">
-              <ElButton
-                :disabled="sending"
-                size="small"
-                @click="edit(thread)"
-                >{{ $t("advisor.renameShort") }}</ElButton
-              ><ElButton
-                :disabled="sending"
-                size="small"
-                @click="deleting = thread"
-                >{{ $t("advisor.deleteShort") }}</ElButton
-              >
-            </div>
-          </div>
-        </div>
+        <ThreadList
+          :threads="threads"
+          :active-thread-id="activeThreadId"
+          :loading="loading"
+          :sending="sending"
+          @select="
+            openThread($event);
+            showThreads = false;
+          "
+          @edit="edit"
+          @remove="deleting = $event"
+        />
       </aside>
       <section class="chat-panel">
         <p v-if="error" class="chat-alert" role="alert">
@@ -136,10 +136,7 @@ watch(
           <div v-if="loading" class="chat-loading">
             {{ $t("common.loading") }}
           </div>
-          <div v-else-if="!messages.length" class="chat-empty">
-            <h1>{{ $t("advisor.greeting") }}</h1>
-            <p>{{ $t("advisor.welcome") }}</p>
-          </div>
+          <ChatEmptyState v-else-if="!messages.length" />
           <div
             v-for="(message, index) in messages"
             :key="index"
@@ -225,13 +222,13 @@ watch(
       @update:model-value="!$event && (deleting = null)"
       ><p>{{ $t("advisor.deleteHint") }}</p>
       <template #footer
-        ><ElButton @click="deleting = null">{{ $t("common.cancel") }}</ElButton
+        ><ElButton :disabled="removing" @click="deleting = null">{{
+          $t("common.cancel")
+        }}</ElButton
         ><ElButton
           type="danger"
-          @click="
-            deleteThread(deleting!.id);
-            deleting = null;
-          "
+          :loading="removing"
+          @click="confirmDelete"
           >{{ $t("advisor.deleteShort") }}</ElButton
         ></template
       ></ElDialog

@@ -4,6 +4,7 @@ import { useSession } from "./useSession";
 import {
   ApiError,
   listChatThreads,
+  getChatThread,
   createChatThread,
   getChatHistory,
   renameChatThread,
@@ -69,6 +70,23 @@ export function useAdvisor(base: string) {
       }));
       pendingInterrupt.value = history.interrupt ?? null;
     } catch (e) {
+      if (
+        e instanceof ApiError &&
+        e.status === 404 &&
+        (e.message === "Not Found" ||
+          (e.data as { detail?: unknown } | undefined)?.detail === "Not Found")
+      ) {
+        try {
+          await getChatThread(userId, id);
+          if (!alive || version !== historyVersion) return;
+          messages.value = [];
+          pendingInterrupt.value = null;
+          return;
+        } catch (threadErr) {
+          if (version === historyVersion) fail(threadErr);
+          return;
+        }
+      }
       if (version === historyVersion) fail(e);
     } finally {
       if (alive && version === historyVersion) loading.value = false;
@@ -94,20 +112,22 @@ export function useAdvisor(base: string) {
     }
   }
   async function renameThread(id: string, title: string) {
-    if (!title.trim() || sending.value) return;
+    if (!title.trim() || sending.value) return false;
     try {
       const t = await renameChatThread(userId, id, title.trim());
       if (alive)
         threads.value = threads.value.map((x) => (x.id === id ? t : x));
+      return true;
     } catch (e) {
       fail(e);
+      return false;
     }
   }
   async function deleteThread(id: string) {
-    if (sending.value) return;
+    if (sending.value) return false;
     try {
       await deleteChatThread(userId, id);
-      if (!alive) return;
+      if (!alive) return false;
       threads.value = threads.value.filter((t) => t.id !== id);
       if (activeThreadId.value === id) {
         historyVersion++;
@@ -116,8 +136,10 @@ export function useAdvisor(base: string) {
         pendingInterrupt.value = null;
         if (threads.value[0]) await openThread(threads.value[0].id);
       }
+      return true;
     } catch (e) {
       fail(e);
+      return false;
     }
   }
   async function send(decision?: Record<string, unknown>) {
@@ -174,7 +196,7 @@ export function useAdvisor(base: string) {
       );
       if (alive)
         threads.value = threads.value.map((t) =>
-          t.id === threadId && t.title === "保险咨询" && content
+          t.id === threadId && (t.title === "保险咨询" || t.title === "新会话") && content
             ? { ...t, title: content.slice(0, 20) }
             : t,
         );

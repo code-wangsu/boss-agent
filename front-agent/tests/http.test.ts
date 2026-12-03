@@ -64,6 +64,7 @@ describe("Interceptor request handling", () => {
     expect(config.baseURL).toBe(API_BASE);
     expect(config.headers.get("Accept-Language")).toBe("en-US");
     expect(config.headers.get("x-user-id")).toBe("42");
+    expect(config.headers.get("Authorization")).toBe("Bearer test-token");
 
     const skipped = interceptor.handleRequest({
       url: "/products",
@@ -71,6 +72,7 @@ describe("Interceptor request handling", () => {
       headers: {} as never,
     });
     expect(skipped.headers.has("x-user-id")).toBe(false);
+    expect(skipped.headers.has("Authorization")).toBe(false);
   });
 
   it("removes Content-Type for FormData and toggles loading symmetrically", () => {
@@ -146,6 +148,32 @@ describe("Interceptor response and error handling", () => {
     expect(interceptor.handleResponse(passthrough as never)).toEqual(
       passthrough.data,
     );
+
+    expect(
+      interceptor.handleResponse({
+        status: 200,
+        data: {
+          successful: true,
+          code: "200",
+          message: "请求成功",
+          data: { id: "thread-1", title: "新会话" },
+        },
+        config: {},
+      } as never),
+    ).toEqual({ id: "thread-1", title: "新会话" });
+
+    expect(
+      interceptor.handleResponse({
+        status: 200,
+        data: {
+          successful: true,
+          code: "200",
+          message: "删除成功",
+          data: null,
+        },
+        config: {},
+      } as never),
+    ).toBeNull();
   });
 
   it("maps FastAPI detail, status fallback, 401 session clear, and ignores cancel", async () => {

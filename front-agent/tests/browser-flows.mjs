@@ -169,7 +169,7 @@ for (const mobile of [false, true]) {
     await page.goto(
       `${origin}${base}/apply?product_id=7&plan_id=plan-1&item_id=item-1`,
     );
-    await shown(page.getByRole("heading", { name: "欢迎来到安心保" }));
+    await shown(page.getByRole("heading", { name: "欢迎来到健康保" }));
     assert.match(page.url(), /redirect=/);
     assert.equal(new URL(page.url()).pathname, `${base}/login`);
     await page.getByRole("link", { name: "注册账号" }).click();
