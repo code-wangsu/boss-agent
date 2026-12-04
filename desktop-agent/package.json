@@ -1,0 +1,71 @@
+{
+  "name": "wangsu-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.mjs",
+  "description": "Wangsu OpenSpec coding workspace",
+  "author": "Wangsu",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "start": "electron .",
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "node --test tests/*.test.mjs",
+    "package:win": "npm run build && electron-builder --win nsis zip --x64",
+    "package:mac": "npm run build && electron-builder --mac dmg zip --x64 --arm64"
+  },
+  "dependencies": {
+    "vue": "^3.5.0",
+    "element-plus": "^2.9.0"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0",
+    "typescript": "~5.6.3",
+    "vue-tsc": "^2.2.0",
+    "vite": "^6.0.7",
+    "@vitejs/plugin-vue": "^5.2.0"
+  },
+  "build": {
+    "appId": "com.wangsu.agent",
+    "productName": "Wangsu Agent",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "config",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "artifactName": "Wangsu-Agent-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "hardenedRuntime": true
+    },
+    "publish": null
+  }
+}

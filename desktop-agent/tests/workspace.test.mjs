@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,writeFile,readFile,mkdir} from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {Workspace} from '../electron/workspace.mjs';
+async function fixture(){const base=await mkdtemp(path.join(os.tmpdir(),'wangsu-desktop-'));await mkdir(path.join(base,'project'));return {base,root:path.join(base,'project'),ws:new Workspace(path.join(base,'backups'))};}
+test('writes require a staged review; edits invalidate stale hashes; rollback restores originals',async()=>{const {root,ws}=await fixture();await writeFile(path.join(root,'a.txt'),'old');await ws.open(root);assert.rejects(()=>ws.apply('missing'),/审阅/);const proposal=await ws.stage([{path:'a.txt',content:'new',expected_sha256:(await ws.read('a.txt')).sha256}]);assert.equal(await readFile(path.join(root,'a.txt'),'utf8'),'old');const receipt=await ws.apply(proposal.id);assert.equal(await readFile(path.join(root,'a.txt'),'utf8'),'new');await ws.restore(receipt.backup);assert.equal(await readFile(path.join(root,'a.txt'),'utf8'),'old');const stale=await ws.stage([{path:'a.txt',content:'next',expected_sha256:(await ws.read('a.txt')).sha256}]);await writeFile(path.join(root,'a.txt'),'external');await assert.rejects(()=>ws.apply(stale.id),/变化/);});
+test('directory traversal and secret paths are denied; rejected proposals cannot apply',async()=>{const {root,ws}=await fixture();await ws.open(root);await assert.rejects(()=>ws.read('../outside'),/路径/);await assert.rejects(()=>ws.read('.env'),/路径/);const p=await ws.stage([{path:'new.txt',content:'hello',expected_sha256:null}]);ws.reject(p.id);await assert.rejects(()=>ws.apply(p.id),/审阅/);});
+test('new file rollback preserves later user edits',async()=>{const {root,ws}=await fixture();await ws.open(root);const p=await ws.stage([{path:'new.txt',content:'hello',expected_sha256:null}]);const receipt=await ws.apply(p.id);await writeFile(path.join(root,'new.txt'),'manual');await assert.rejects(()=>ws.restore(receipt.backup),/变化/);assert.equal(await readFile(path.join(root,'new.txt'),'utf8'),'manual');});

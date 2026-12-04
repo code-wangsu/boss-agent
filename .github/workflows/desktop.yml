@@ -1,0 +1,68 @@
+name: Wangsu Desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/wangsu-desktop]
+    paths: ['desktop-agent/**', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+            platform: win
+          - os: macos-15-intel
+            arch: x64
+            platform: mac
+          - os: macos-15
+            arch: arm64
+            platform: mac
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop-agent
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop-agent/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npx electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            desktop-agent/release/*.zip
+            desktop-agent/release/*.exe
+            desktop-agent/release/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish preview downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: desktop-v0.1.${{ github.run_number }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          sha256sum packages/* > packages/SHA256SUMS.txt
+          gh release create "$RELEASE_TAG" packages/* --target "$RELEASE_COMMIT" --prerelease --title "Wangsu Desktop preview $RELEASE_TAG" --notes "Windows x64、macOS Intel / Apple Silicon 预览版。包含本地目录授权、OpenSpec 需求设计、差异审阅、备份恢复和需要确认的本地测试。当前未配置发行者签名和 Apple 公证，请先在测试项目中使用。"

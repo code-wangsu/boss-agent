@@ -1,0 +1,1 @@
+{"name":"wangsu-workspace","private":true,"scripts":{"check":"npm --prefix desktop-agent test && npm --prefix desktop-agent run build"}}
