@@ -20,7 +20,7 @@ for name in ['interface-polish.js','interface-polish.css']:
     previous=brand/name
     if previous.exists():shutil.copy2(previous,backup/name)
     shutil.copy2(source/name,previous)
-text=re.sub(r'interface-polish\.js\?v=[0-9-]+','interface-polish.js?v=20261205-2',text)
+text=re.sub(r'interface-polish\.js\?v=[0-9-]+','interface-polish.js?v=20261205-4',text)
 destination=brand/'desktop'
 destination.mkdir(exist_ok=True)
 for name in ['index.html','releases.js']:shutil.copy2(source/name,destination/name)

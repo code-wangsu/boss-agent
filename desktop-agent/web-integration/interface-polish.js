@@ -2,7 +2,7 @@
 (() => {
   if(window.wangsuInterfacePolish)return;
   window.wangsuInterfacePolish=true;
-  const link=document.createElement('link');link.rel='stylesheet';link.href='/static/wangsu/interface-polish.css?v=20261205-2';document.head.append(link);
+  const link=document.createElement('link');link.rel='stylesheet';link.href='/static/wangsu/interface-polish.css?v=20261205-4';document.head.append(link);
   const cleared=new WeakSet();
   function clearTemporaryModel(eventTarget){
     document.querySelectorAll('#message-input-container button[aria-label],.message-input-container button[aria-label]').forEach(button=>{
@@ -13,6 +13,8 @@
   }
   function navigation(){
     const sidebar=document.getElementById('sidebar');if(!sidebar)return;
+    const updateCollapsed=()=>{const value=String(sidebar.getBoundingClientRect().width<100);if(sidebar.dataset.waCollapsed!==value)sidebar.dataset.waCollapsed=value;};
+    if(!sidebar.dataset.waObserved){sidebar.dataset.waObserved='true';new ResizeObserver(updateCollapsed).observe(sidebar);}updateCollapsed();
     const workspace=sidebar.querySelector('#sidebar-workspace-button');
     let tools=document.getElementById('wangsu-navigation-tools');
     if(!tools){tools=document.createElement('section');tools.id='wangsu-navigation-tools';tools.setAttribute('aria-label','项目开发');const caption=document.createElement('div');caption.className='wa-tools-caption';caption.textContent='项目开发';tools.append(caption);}

@@ -25,3 +25,13 @@
 .lc-review #lc-changes pre{max-height:240px;overflow:auto;white-space:pre;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
 .lc-review #lc-changes summary{cursor:pointer;overflow-wrap:anywhere}
 @media(max-width:760px){#wangsu-local-code .lc-layout{display:flex}.lc-review{flex:none;max-height:40dvh;padding:12px 16px}.lc-review>summary{min-height:44px;display:list-item}.lc-review button{min-height:44px}}
+
+/* Collapsed rail: show only compact icons, never wrapped labels. */
+#wangsu-native-project::before{content:'</>';font:12px/1 Consolas,monospace;width:17px;text-align:center;color:var(--wa-accent);flex:none}
+#sidebar[data-wa-collapsed="true"] #wangsu-navigation-tools{padding:8px 4px!important;margin:8px 0!important;gap:5px!important;border-bottom:0!important;min-width:0!important}
+#sidebar[data-wa-collapsed="true"] .wa-tools-caption{display:none!important}
+#sidebar[data-wa-collapsed="true"] #wangsu-navigation-tools #wangsu-sdd-launcher,#sidebar[data-wa-collapsed="true"] #wangsu-navigation-tools #wangsu-desktop-download,#sidebar[data-wa-collapsed="true"] #wangsu-navigation-tools #wangsu-native-project{font-size:0!important;min-height:34px!important;height:34px!important;justify-content:center!important;gap:0!important;padding:8px 0!important;overflow:hidden!important;white-space:nowrap!important}
+#sidebar[data-wa-collapsed="true"] #wangsu-navigation-tools #wangsu-sdd-launcher span,#sidebar[data-wa-collapsed="true"] #wangsu-theme-label{display:none!important}
+#sidebar[data-wa-collapsed="true"] #wangsu-appearance-footer{padding:8px 4px!important}
+#sidebar[data-wa-collapsed="true"] #wangsu-appearance-footer #wangsu-theme-trigger{width:100%!important;justify-content:center!important;gap:0!important;padding:8px 0!important;min-height:34px!important;white-space:nowrap!important;overflow:hidden!important;font-size:0!important}
+#sidebar[data-wa-collapsed="true"] #wangsu-appearance-footer #wangsu-theme-menu{left:42px!important;bottom:0!important;width:218px!important}

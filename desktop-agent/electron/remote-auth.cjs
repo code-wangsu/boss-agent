@@ -11,8 +11,18 @@ function report(){
 }
 window.addEventListener('DOMContentLoaded',()=>{
   report();setInterval(report,1000);
-  // Same Wangsu navigation; the desktop project entry stays inside the application.
-  let queued=false;
-  const mount=()=>{queued=false;const host=document.getElementById('wangsu-navigation-tools')||document.getElementById('sidebar');if(!host)return;if(!document.getElementById('wangsu-native-nav-css')){const style=document.createElement('style');style.id='wangsu-native-nav-css';style.textContent='#wangsu-local-launcher,#wangsu-desktop-download{display:none!important}';document.head.append(style);}if(document.getElementById('wangsu-native-project'))return;const button=document.createElement('button');button.id='wangsu-native-project';button.type='button';button.textContent='本地项目开发';button.style.cssText='display:flex;align-items:center;width:100%;padding:12px 14px;min-height:42px;border:1px solid var(--wa-border);border-radius:10px;background:var(--wa-raised);color:var(--wa-text);font:inherit;cursor:pointer;margin:8px 0';button.onclick=()=>ipcRenderer.send('cloud:local');host.append(button);};
-  new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(mount);}}).observe(document.body,{childList:true,subtree:true});mount();
+  const style=document.createElement('style');
+  style.id='wangsu-native-nav-css';
+  style.textContent=`#wangsu-native-project,#wangsu-local-launcher,#wangsu-desktop-download{display:none!important}
+#sidebar{container-type:inline-size;container-name:wangsu-sidebar}
+@container wangsu-sidebar (max-width:100px){
+ #wangsu-navigation-tools{padding:8px 4px!important;margin:6px 0!important;gap:4px!important}
+ .wa-tools-caption{display:none!important}
+ #wangsu-navigation-tools #wangsu-sdd-launcher{font-size:0!important;height:36px!important;min-height:36px!important;padding:8px 0!important;justify-content:center!important;gap:0!important;overflow:hidden!important}
+ #wangsu-navigation-tools #wangsu-sdd-launcher span,#wangsu-theme-label{display:none!important}
+ #wangsu-appearance-footer{padding:8px 4px!important}
+ #wangsu-theme-trigger{font-size:0!important;padding:8px 0!important;justify-content:center!important;gap:0!important;overflow:hidden!important}
+ #wangsu-theme-menu{left:42px!important;bottom:0!important;top:auto!important;width:218px!important}
+}`;
+  document.head.append(style);
 });

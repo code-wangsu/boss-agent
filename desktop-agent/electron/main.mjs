@@ -86,10 +86,13 @@ async function runAgent({prompt,connectionId,currentFile,mode='plan',history=''}
   if(instruction.length>12000)throw Error('累计需求超过上下文限制，请新建变更或精简需求');
   const epoch=generation;
   const result=await service.api('/local/agent',{device:device.id,prompt:instruction,connection_id:connectionId||null,current_file:currentFile||''});
-  running=result.id;
+  running=result.id;let interruptions=0;
   try{
     while(running===result.id&&epoch===generation){
-      const state=await service.api('/local/runs/'+result.id);
+      let state;
+      try{state=await service.api('/local/runs/'+result.id);interruptions=0;}
+      catch(error){if(error.retryable&&interruptions++<20){send({kind:'connection',message:'服务连接短暂中断，正在恢复当前任务；规范和审阅方案会保留。'});await sleep(1000);continue;}throw error;}
+
       send({kind:'run',...state});
       if(state.state!=='running'){
         // Older backends sometimes report a clarification as a tool-format failure.
