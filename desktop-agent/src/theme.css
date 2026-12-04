@@ -1,0 +1,14 @@
+:root,[data-wangsu-theme="blue"] {
+ --wa-bg:#070e1d;--wa-surface:#0e192d;--wa-raised:#16243c;--wa-text:#e8f0ff;--wa-muted:#a4b4cf;--wa-border:#2c3e58;--wa-accent:#70c7ff;--wa-primary:#2563eb;--wa-on-primary:#fff;--wa-glow:rgba(44,122,255,.16);--wa-glow2:rgba(71,219,203,.08);
+ --color-gray-50:#f1f6ff;--color-gray-100:#e7efff;--color-gray-200:#d0ddf1;--color-gray-300:#b7c8e3;--color-gray-400:#92a7c8;--color-gray-500:#6e83a6;--color-gray-600:#465d80;--color-gray-700:#2b4162;--color-gray-800:#192b46;--color-gray-850:#14233b;--color-gray-900:#0e192d;--color-gray-950:#070e1d;
+}
+[data-wangsu-theme="dark"] {
+ --wa-bg:#0b0d11;--wa-surface:#13171e;--wa-raised:#1c222b;--wa-text:#eef1f6;--wa-muted:#a6b0bf;--wa-border:#333e4c;--wa-accent:#b9cced;--wa-primary:#dce6f7;--wa-on-primary:#121923;--wa-glow:rgba(126,151,193,.09);--wa-glow2:rgba(137,164,192,.05);
+ --color-gray-50:#f4f6fa;--color-gray-100:#e9eef5;--color-gray-200:#d8e0ec;--color-gray-300:#bdc9d9;--color-gray-400:#9eacbf;--color-gray-500:#77869b;--color-gray-600:#536174;--color-gray-700:#354154;--color-gray-800:#222c3a;--color-gray-850:#1c2430;--color-gray-900:#13171e;--color-gray-950:#0b0d11;
+}
+[data-wangsu-theme="mint"] {
+ --wa-bg:#eff8f4;--wa-surface:#fff;--wa-raised:#e5f2ec;--wa-text:#173b2f;--wa-muted:#4d6d60;--wa-border:#bdd8ca;--wa-accent:#047857;--wa-primary:#047857;--wa-on-primary:#fff;--wa-glow:rgba(52,211,153,.13);--wa-glow2:rgba(85,176,201,.07);
+ --color-gray-50:#f3faf6;--color-gray-100:#e6f3ec;--color-gray-200:#d0e6d9;--color-gray-300:#b8d3c4;--color-gray-400:#7eaa94;--color-gray-500:#597f6c;--color-gray-600:#416550;--color-gray-700:#2e523f;--color-gray-800:#244432;--color-gray-850:#1d3d2d;--color-gray-900:#173b2f;--color-gray-950:#0e291e;
+}
+
+:root { --el-color-primary:var(--wa-primary); --el-bg-color:var(--wa-surface); --el-bg-color-overlay:var(--wa-raised); --el-fill-color-blank:var(--wa-surface); --el-fill-color-light:var(--wa-raised); --el-border-color:var(--wa-border); --el-text-color-primary:var(--wa-text); --el-text-color-regular:var(--wa-text); --el-text-color-secondary:var(--wa-muted); }

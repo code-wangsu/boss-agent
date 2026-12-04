@@ -1,30 +1,39 @@
-# Wangsu Desktop
+# Wangsu Desktop 0.2
 
-Vue 3 + TypeScript + Electron + Element Plus。账号、模型和用量复用当前 Wangsu 服务。本地代码区原生访问文件，网页功能在不带本地 IPC 的独立窗口中打开。此版提供参考 Cursor 的需求迭代与审阅流程，不宣称完整复刻 Cursor 的编辑器、索引或扩展生态。
+Vue 3 + Electron + Element Plus，网页完整工作空间与本地规范驱动开发整合在同一个应用窗口中。
 
-## 使用
+## 完整网页功能与一致的界面
 
-1. Windows 解压后打开 `Wangsu Agent.exe`；macOS 根据 Intel / Apple Silicon 选择对应安装包。
-2. 使用现有账号登录，打开并授权具体项目文件夹。
-3. 在“需求设计”中连续补充需求。Agent 读取现有项目和 OpenSpec 规范，提出 proposal / design / specs / tasks 文件。
-4. 审阅差异，接受并在本机弹窗确认写入规范后，进入“代码实现”。新需求可切回设计阶段重新讨论。
-5. 代码每轮停在审阅区；可放弃、补充需求重新生成，或接受写入。文件被外部编辑器改动时拒绝覆盖。
-6. “本地终端与测试”由用户填写命令，每次运行显示本机确认；结果不会伪称模型已测试。可恢复上次备份，恢复前检查后续修改。
+主工作空间直接复用现有 Wangsu 网页前端：登录、流式聊天、多模型协作、历史与搜索、笔记、工作空间、模型与 Key、Git 仓库、OpenSpec 变更、云端代码执行、导出、管理员与 Token 统计均在应用内使用。此部分依赖现有服务器，不是离线前端重写。没有打开独立网页窗口的替代入口。
 
-网页原有聊天、个人模型及 Key、Git 仓库、OpenSpec 云端执行、管理员和 Token 统计通过顶部独立功能窗口保留。首次打开网页窗口可能需要再次登录；本地权限不会注入远程页面。
+登录会话由隔离页面报告给主进程，并通过现有鉴权接口验证；本地开发复用同一账号和模型权限，不需要第二次登录。主题、Logo 和配色与网页共用；网页功能更新后桌面主工作空间随服务同步。远程内容没有本地文件 IPC 权限。
 
-## 开发与构建
+## 本地 OpenSpec 开发
 
-`npm ci` → `npm run build` → `npm start`。`npm test` 验证审阅、冲突及备份恢复。
+1. 登录后切换“本地开发”，选择并授权具体项目文件夹。
+2. 可载入同账号网页 SDD 工作台已有变更，审阅并写入本地；也可通过对话逐步完善需求，生成 proposal / design / specs / tasks。
+3. 设计阶段由主进程限制为仅生成当前 OpenSpec 变更目录，不能生成业务代码。
+4. 查看规范文件和 Monaco 差异。写入后，明确点击“批准规范”。校验 delta Requirements、SHALL/MUST、WHEN/THEN 场景和任务清单后记录当前文件指纹。
+5. 实现阶段先核对批准指纹，再要求模型读取这些规范，按规范生成代码。需求或规范改变后，批准失效，必须重新审阅。
+6. 所有修改都先停在差异区，确认后写入；支持冲突检测、备份恢复和编辑器内 Ctrl/Cmd+S 审阅保存。
+7. 本地终端供用户主动执行命令，每次执行前显示本机确认；不会把未执行的测试标为通过。
+
+Monaco 提供语法高亮、查找、编辑和逐行差异显示。此版不宣称实现 Cursor 的全部索引、语言服务或扩展生态。
+
+## 构建
+
+`npm ci` → `npm run build` → `npm start`。
+`npm test` 验证审阅、冲突、备份恢复、规范批准与失效流程。
 
 - Windows：`npm run package:win`
-- macOS：`npm run package:mac`，分别生成 x64 / arm64。
-- GitHub Actions：仓库 `.github/workflows/desktop.yml`，Windows、Mac Intel、Mac ARM 三个作业全部成功后发布预览下载。
+- macOS Intel / Apple Silicon：在 Mac 上 `npm run package:mac`
+- GitHub Actions：`.github/workflows/desktop.yml` 三平台通过后发布预览包。
 
-当前构建为未签名预览版本。正式分发还需要 Windows 发行者证书和 Apple Developer 签名 / 公证配置；不要通过关闭系统防护来运行被系统拦截的文件。
+当前未配置发行者签名和 Apple 公证。正式公开分发还需要相应证书，不应通过关闭系统防护运行被拦截的文件。
 
-`resources/server-cert.pem` 仅为服务器公开证书链，不含私钥。HTTPS 校验保持启用；服务器换证后须更新证书并重新构建。登录 Token 与设备密钥只保存在主进程内存；本地对话记录和备份保存在 Electron userData，仅用于选定项目。项目秘密文件默认不可读，文件内容按需发送到用户选择的模型。
+## 服务端与网页入口
 
-## 网页入口
+`resources/server-cert.pem` 为公开证书链，不包含私钥。保持 HTTPS 校验，换证后需更新并重建。
+`web-integration/install.py` 在服务器 `/opt/sdd-workstation` 下备份并替换网页侧栏、下载入口和需求澄清兼容逻辑，保留受鉴权的本地设备 API。
 
-`web-integration/` 提供可部署的下载页、替换入口及幂等安装脚本。它只移除网页上的本地连接 UI，保留桌面端使用的受鉴权 API。GitHub Release 尚未生成时不会伪造 Mac 下载链接。
+桌面远程页面与本地文件操作分离。凭据仅在主进程内存；本地历史与备份位于 Electron userData。默认拒绝项目之外、链接和秘密文件路径。

@@ -61,7 +61,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: desktop-v0.1.${{ github.run_number }}
+          RELEASE_TAG: desktop-v0.2.${{ github.run_number }}
           RELEASE_COMMIT: ${{ github.sha }}
         run: |
           sha256sum packages/* > packages/SHA256SUMS.txt

@@ -1,0 +1,5 @@
+<script setup lang="ts">
+withDefaults(defineProps<{name:string;size?:number}>(),{size:18});
+const shapes:Record<string,string>={chat:'M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z',code:'m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z',spec:'M5 3h10l4 4v14H5zM9 11h6M9 15h6',settings:'M4 7h16M4 17h16M8 4v6m8 4v6',arrow:'m9 5 7 7-7 7',check:'m5 12 4 4L19 6',refresh:'M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1',plus:'M12 5v14M5 12h14',terminal:'m4 6 6 6-6 6m9 0h7',close:'m6 6 12 12M6 18 18 6',history:'M3 11a9 9 0 1 1 3 7M3 4v7h7m2-4v5l4 2',send:'m22 2-7 20-4-9-9-4zM22 2 11 13',stop:'M6 6h12v12H6z'};
+</script>
+<template><svg :width="size" :height="size" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="shapes[name]||shapes.code"/></svg></template>
